@@ -1,39 +1,51 @@
 # Pizza House
 
-Responsive Next.js storefront configured for **Cloudflare Workers with OpenNext**.
+Responsive Next.js storefront configured for **Cloudflare Workers with OpenNext** and **Supabase Auth**.
 
 ## Features
-- Responsive landing page, menu, story and contact sections
-- Menu category filters
-- Browser-side cart with quantity controls and subtotal
-- Next.js App Router deployed through the OpenNext Cloudflare adapter
+- Responsive storefront, menu, story and contact sections
+- Menu category filters and browser-side cart
+- Protected storefront: visitors must sign in before accessing the site
+- Email/password sign-up and sign-in
+- Google OAuth single sign-on (SSO)
+- Supabase profile table with row-level security (RLS)
 
-## Run locally
+## Local setup
+1. Create a Supabase project.
+2. In Supabase, open **Project Settings → API** and copy the Project URL and publishable key.
+3. Copy `.env.example` to `.env.local` and fill in:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+4. Run the SQL in `supabase/schema.sql` in the Supabase SQL Editor.
+5. In Supabase **Authentication → URL Configuration**, set your Site URL to your deployed site and add `https://YOUR_DOMAIN/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs.
+6. To enable Google SSO, configure Google as a provider in **Authentication → Sign In / Providers**. Add the Google OAuth client ID and client secret in Supabase (keep the client secret in Supabase only). Use the Supabase callback URL shown in the provider settings in your Google Cloud OAuth client.
+7. Install and run:
 ```bash
 npm install
 npm run dev
-```
+``
 Open http://localhost:3000.
 
-## Preview and deploy
-```bash
-npm install
-npm run preview
-npm run deploy
-```
+## Cloudflare Workers deployment
+In Workers Builds, set these as **build environment variables** (the publishable key is designed to be public):
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
-## Cloudflare Workers Builds settings
-
-This repository is configured for **Workers**, not Cloudflare Pages static export. In the Cloudflare build settings, use:
-
+Then use:
 - Build command: `npx opennextjs-cloudflare build`
 - Deploy command: `npx wrangler deploy`
 - Root directory: `/`
 - Production branch: `main`
 
-The OpenNext build creates `.open-next/worker.js` and `.open-next/assets`; Wrangler then deploys that Worker. Do not use `npm run build` as the Workers build command on its own, because that only runs the underlying Next.js build and does not create the Cloudflare Worker bundle.
+The OpenNext build creates `.open-next/worker.js` and `.open-next/assets`. Alternatively, run `npm run deploy` from a terminal.
 
-Alternatively, outside the split Workers Builds flow, run `npm run deploy` from a terminal; that script performs both steps.
+## Security notes
+- Supabase Auth handles password storage; this app never stores raw passwords.
+- Only the Supabase URL and publishable key are used by the browser. Never put a Supabase service-role/secret key, Google OAuth client secret, SSH private key, or other private credential in frontend code, Git, or `NEXT_PUBLIC_*` variables.
+- SSH keys are not needed for application login. Private-key file patterns are ignored by Git.
+- Enable email confirmation and configure rate limits in Supabase Auth before public launch.
 
-## Before publishing
-This is a front-end demo. Cart interactions work in the browser, but payment processing and order submission are not connected. The menu, prices, address, opening hours and contact email are sample content and should be updated. Images load from Unsplash URLs.
+## Database
+Run `supabase/schema.sql` in the Supabase SQL Editor. Supabase Auth creates the auth user; the trigger creates a corresponding row in `public.profiles`. Row-level security restricts profile access to the signed-in owner.
+
+The cart and checkout are still demo-only; no orders or payments are persisted.

@@ -1,5 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 import { ArrowRight, Check, Clock3, Heart, MapPin, Menu, Minus, Plus, ShoppingBag, Star, X } from "lucide-react";
 
 type Pizza = { id:number; name:string; description:string; price:number; category:string; tag?:string; image:string };
@@ -14,6 +16,8 @@ const pizzas:Pizza[] = [
 const money=(n:number)=>"₹"+n.toLocaleString("en-IN");
 
 export default function PizzaSite(){
+ const router=useRouter();
+ const signOut=async()=>{const supabase=createClient();await supabase.auth.signOut();router.replace("/login");router.refresh();};
  const [cart,setCart]=useState<Record<number,number>>({});
  const [filter,setFilter]=useState("All");
  const [cartOpen,setCartOpen]=useState(false);
@@ -30,7 +34,7 @@ export default function PizzaSite(){
   <header className="header">
    <a className="brand" href="#"><span className="brand-mark">P<span>H</span></span><span className="brand-name">pizza<span>house</span><small>GOOD FOOD. GOOD MOOD.</small></span></a>
    <nav className={mobileOpen?"nav nav-open":"nav"}><a href="#menu" onClick={()=>setMobileOpen(false)}>Our menu</a><a href="#story" onClick={()=>setMobileOpen(false)}>Our story</a><a href="#visit" onClick={()=>setMobileOpen(false)}>Find us</a></nav>
-   <div className="header-actions"><button className="cart-button" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/><span>My order</span><b>{count}</b></button><button className="mobile-toggle" onClick={()=>setMobileOpen(!mobileOpen)} aria-label="Toggle navigation">{mobileOpen?<X/>:<Menu/>}</button></div>
+   <div className="header-actions"><button className="signout-button" onClick={signOut} aria-label="Sign out"><span>Sign out</span></button><button className="cart-button" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/><span>My order</span><b>{count}</b></button><button className="mobile-toggle" onClick={()=>setMobileOpen(!mobileOpen)} aria-label="Toggle navigation">{mobileOpen?<X/>:<Menu/>}</button></div>
   </header>
   <section className="hero">
    <div className="hero-copy"><div className="eyebrow"><span/> FRESH FROM OUR OVEN</div><h1>Good things<br/>come in <em>pizza</em><br/>slices.</h1><p>Hand-stretched dough, the freshest ingredients, and a whole lot of love. Your next favourite slice is right here.</p><div className="hero-actions"><button className="primary-button" onClick={scrollMenu}>Explore the menu <ArrowRight size={17}/></button><div className="rating"><span className="stars">★★★★★</span><small>Loved by pizza people</small></div></div><div className="hero-note"><span className="note-icon"><Clock3 size={17}/></span><span><b>Made fresh, always</b><small>Good pizza takes a little time.</small></span></div></div>

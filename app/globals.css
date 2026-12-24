@@ -13,3 +13,40 @@ footer{background:#302b26;color:#eee5d8;padding:50px 9% 0}.footer-main{display:g
 @media(max-width:900px){.header{padding:0 5%}.hero{padding:55px 6%;gap:5%}.hero-photo{height:390px}.benefits{padding:22px 6%}.menu-section{padding:75px 6%}.pizza-grid{gap:16px}.pizza-image{height:170px}.pizza-info{padding:14px}.story-copy{padding:50px 9%}.footer-main{gap:30px}}
 @media(max-width:650px){.announcement{font-size:9px;padding:0 8px}.announcement span{display:none}.header{height:70px}.brand-mark{height:37px;width:37px}.brand-name{font-size:19px}.nav{display:none;position:absolute;top:70px;left:0;right:0;background:var(--paper);padding:22px 6%;border-bottom:1px solid var(--line);flex-direction:column;gap:20px}.nav.nav-open{display:flex}.header-actions{gap:8px}.mobile-toggle{display:block}.cart-button{padding:8px 10px}.cart-button span{display:none}.hero{grid-template-columns:1fr;padding:48px 7% 55px;gap:35px}.hero h1{font-size:59px}.hero-copy>p{font-size:13px}.hero-note{margin-top:30px}.hero-photo{height:340px}.hero-sticker{left:-13px;width:82px;height:82px}.floating-label{right:-5px;bottom:25px}.benefits{grid-template-columns:1fr 1fr;gap:22px;padding:23px 7%}.menu-section{padding:65px 6%}.section-heading{display:block}.section-heading h2{font-size:46px}.section-heading>p{margin-top:18px}.menu-toolbar{margin-top:30px;align-items:end}.filters{gap:5px}.filter{padding:7px 12px;font-size:10px}.menu-count{font-size:9px}.pizza-grid{grid-template-columns:1fr 1fr;gap:12px}.pizza-image{height:135px}.pizza-info{padding:12px}.pizza-title-row h3{font-size:17px}.pizza-title-row>b{font-size:12px}.pizza-info>p{height:54px;font-size:9px}.pizza-tag{font-size:8px;padding:5px 7px}.story-section{grid-template-columns:1fr}.story-image{height:300px}.story-copy{padding:45px 7% 55px}.story-copy h2{font-size:46px}.cta-section{padding:55px 7%}.cta-decoration{font-size:25px;opacity:.7}.cta-decoration span{font-size:55px;right:-25px;top:-35px}.footer-main{grid-template-columns:1fr 1fr;gap:25px}.footer-main>div:first-child{grid-column:span 2}.footer-bottom{gap:12px;flex-direction:column}.cart-drawer{padding:23px}}
 @media(max-width:380px){.pizza-grid{grid-template-columns:1fr}.pizza-image{height:190px}.pizza-info>p{height:auto}.menu-count{display:none}.cta-decoration{display:none}}
+
+/* Authentication */
+.login-page{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:var(--paper)}
+.login-photo{min-height:100vh;position:relative;background:url('https://images.unsplash.com/photo-1579751626657-72bc17010498?w=1400&q=90') center/cover no-repeat;padding:38px 8%;display:flex;flex-direction:column;color:white}
+.login-photo-overlay{position:absolute;inset:0;background:linear-gradient(180deg,#2118129c 0%,#21181225 45%,#211812c9 100%)}
+.login-brand,.login-photo-copy,.login-photo-foot{position:relative;z-index:1}
+.login-brand .brand-name{color:white}.login-brand .brand-name small{color:#f3dfce}
+.login-photo-copy{margin:auto 0;max-width:530px;padding:60px 0}
+.login-photo-copy>span,.login-photo-foot{font-size:9px;font-weight:800;letter-spacing:.2em;color:#f5c18f}
+.login-photo-copy h1{font:700 clamp(48px,5.3vw,76px)/1.04 'Playfair Display',serif;letter-spacing:-.04em;margin:18px 0}
+.login-photo-copy h1 em{color:#f4c779}.login-photo-copy p{max-width:350px;color:#f4e8dc;font-size:13px;line-height:1.8}
+.login-panel{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:55px 8%;position:relative}
+.login-card{width:min(420px,100%)}
+.login-icon{height:48px;width:48px;background:#f2e8d9;color:var(--red);border-radius:50%;display:grid;place-items:center;margin-bottom:25px}
+.login-kicker{font-size:9px;font-weight:800;letter-spacing:.17em;color:var(--red)}
+.login-card h2{font:700 clamp(32px,3.3vw,42px)/1.12 'Playfair Display',serif;letter-spacing:-.035em;margin:12px 0 9px}
+.login-subtitle{font-size:12px;color:var(--muted);margin:0 0 27px;line-height:1.7}
+.google-button{width:100%;height:48px;border:1px solid var(--line);background:white;display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;font-weight:700;color:var(--ink)}
+.google-button:hover{border-color:#bcb1a4}.google-button:disabled,.login-submit:disabled{opacity:.65;cursor:wait}
+.google-button svg{width:17px;height:17px}
+.login-divider{display:flex;align-items:center;gap:13px;margin:23px 0;color:#9a9086;font-size:10px}
+.login-divider:before,.login-divider:after{content:"";height:1px;background:var(--line);flex:1}
+.login-form{display:flex;flex-direction:column}
+.login-form label{font-size:10px;font-weight:700;margin:0 0 8px;color:#514940}
+.login-form input{height:47px;border:1px solid #e3dbd0;background:#fff;padding:0 13px;margin-bottom:17px;font:12px 'DM Sans',sans-serif;outline:none;border-radius:2px}
+.login-form input:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9432d12}
+.login-submit{height:49px;background:var(--red);color:white;border:0;display:flex;align-items:center;justify-content:center;gap:15px;font-size:12px;font-weight:800;margin-top:3px}
+.login-submit:hover{background:var(--red-dark)}
+.login-message{background:#fff0e9;border-left:3px solid var(--red);padding:11px 13px;color:#8f3527;font-size:11px;line-height:1.6;margin:16px 0 0;overflow-wrap:anywhere}
+.login-switch{text-align:center;font-size:11px;color:var(--muted);margin:23px 0 0}
+.login-switch button{border:0;background:none;color:var(--red);font-weight:800;padding:0 0 0 4px}
+.login-secure{display:flex;justify-content:center;align-items:center;gap:6px;color:#9a9086;font-size:9px;margin:28px 0 0}
+.login-back{position:absolute;bottom:27px;left:8%;font-size:10px;color:var(--muted)}
+.signout-button{display:flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--line);border-radius:30px;padding:10px 14px;font-size:11px;font-weight:700;color:var(--ink)}
+.signout-button:hover{border-color:var(--red);color:var(--red)}
+@media(max-width:760px){.login-page{grid-template-columns:1fr}.login-photo{min-height:260px;padding:25px 7%}.login-photo-copy{padding:30px 0 10px}.login-photo-copy h1{font-size:43px;margin:10px 0}.login-photo-copy p{display:none}.login-photo-foot{display:none}.login-panel{padding:45px 7% 75px;min-height:560px}.login-back{left:7%;bottom:25px}}
+@media(max-width:420px){.signout-button{font-size:0;padding:9px}.signout-button svg{width:16px;height:16px}}
