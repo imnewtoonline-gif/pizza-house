@@ -9,27 +9,36 @@ Responsive Next.js storefront configured for **Cloudflare Workers with OpenNext*
 - Email/password sign-up and sign-in
 - Google OAuth single sign-on (SSO)
 - Supabase profile table with row-level security (RLS)
+- Authenticated backend identity endpoint at `/api/me` using `@supabase/server`
 
 ## Local setup
-1. Create a Supabase project.
-2. In Supabase, open **Project Settings → API** and copy the Project URL and publishable key.
-3. Copy `.env.example` to `.env.local` and fill in:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-4. Run the SQL in `supabase/schema.sql` in the Supabase SQL Editor.
-5. In Supabase **Authentication → URL Configuration**, set your Site URL to your deployed site and add `https://YOUR_DOMAIN/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs.
-6. To enable Google SSO, configure Google as a provider in **Authentication → Sign In / Providers**. Add the Google OAuth client ID and client secret in Supabase (keep the client secret in Supabase only). Use the Supabase callback URL shown in the provider settings in your Google Cloud OAuth client.
-7. Install and run:
+1. Create or select the Supabase project whose URL is `https://exfjyrdhsgyjevicmnpn.supabase.co` (confirm the project reference in Supabase before using it).
+2. Copy `.env.example` to `.env.local`. Replace the publishable-key placeholder with the project's publishable key. Add a real `SUPABASE_SECRET_KEY` only if you need admin operations; never commit it.
+3. Run the SQL in `supabase/schema.sql` in the Supabase SQL Editor.
+4. In Supabase **Authentication → URL Configuration**, set your Site URL to your deployed site and add `https://YOUR_DOMAIN/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs.
+5. To enable Google SSO, configure Google as a provider in **Authentication → Sign In / Providers**. Add the Google OAuth client ID and client secret in Supabase. In Google Cloud, add the Supabase provider callback URL shown by Supabase under **Authorized redirect URIs**.
+6. Install and run:
 ```bash
 npm install
 npm run dev
-``
+```
 Open http://localhost:3000.
 
+## Supabase packages and authentication
+- `@supabase/ssr` owns the cookie-based session used by the Next.js login page, OAuth callback, server components and middleware. It remains necessary for this app's browser login flow.
+- `@supabase/server` is used by backend API handlers for stateless bearer-token verification. The example endpoint `GET /api/me` requires an `Authorization: Bearer <access_token>` header and returns the verified user's ID and email.
+- `@supabase/supabase-js` is the underlying client SDK.
+- The optional Supabase server skill can be installed in a local AI coding environment with `npx skills add supabase/server`; it is not required at runtime.
+
 ## Cloudflare Workers deployment
-In Workers Builds, set these as **build environment variables** (the publishable key is designed to be public):
+In Workers Builds, set these as build/runtime environment variables:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_JWKS_URL`
+
+Add `SUPABASE_SECRET_KEY` only as a **Cloudflare Secret** if backend admin operations are added. The current user-authenticated `/api/me` endpoint does not need the secret key. Never place a secret key in Git, a normal plaintext variable, or any `NEXT_PUBLIC_*` variable.
 
 Then use:
 - Build command: `npx opennextjs-cloudflare build`
@@ -41,7 +50,8 @@ The OpenNext build creates `.open-next/worker.js` and `.open-next/assets`. Alter
 
 ## Security notes
 - Supabase Auth handles password storage; this app never stores raw passwords.
-- Only the Supabase URL and publishable key are used by the browser. Never put a Supabase service-role/secret key, Google OAuth client secret, SSH private key, or other private credential in frontend code, Git, or `NEXT_PUBLIC_*` variables.
+- Only the Supabase URL and publishable key are used by the browser.
+- Never put a Supabase secret/service-role key, Google OAuth client secret, SSH private key, or other private credential in frontend code, Git, or `NEXT_PUBLIC_*` variables.
 - SSH keys are not needed for application login. Private-key file patterns are ignored by Git.
 - Enable email confirmation and configure rate limits in Supabase Auth before public launch.
 
