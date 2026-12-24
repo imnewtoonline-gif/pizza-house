@@ -15,27 +15,25 @@ npm run dev
 ```
 Open http://localhost:3000.
 
-## Build and preview for Cloudflare Workers
+## Preview and deploy
 ```bash
 npm install
 npm run preview
-```
-
-## Deploy to Cloudflare Workers
-```bash
 npm run deploy
 ```
 
-The deployment script runs the OpenNext build and then deploys the generated Worker using Wrangler. The repository includes `wrangler.jsonc` and `open-next.config.ts` for this setup.
+## Cloudflare Workers Builds settings
 
-### Cloudflare dashboard / Workers Builds settings
-- Connect this GitHub repository: `imnewtoonline-gif/pizza-house`
-- Build command: `npm run deploy`
-- Deploy command: leave blank (the deploy script performs the deployment)
+This repository is configured for **Workers**, not Cloudflare Pages static export. In the Cloudflare build settings, use:
+
+- Build command: `npx opennextjs-cloudflare build`
+- Deploy command: `npx wrangler deploy`
 - Root directory: `/`
 - Production branch: `main`
 
-If using a Workers Builds configuration that separates build and deploy commands, use `npm run preview` only for local testing; use the repository's `npm run deploy` as the deployment command. Do not run a second `npx wrangler deploy` after the build.
+The OpenNext build creates `.open-next/worker.js` and `.open-next/assets`; Wrangler then deploys that Worker. Do not use `npm run build` as the Workers build command on its own, because that only runs the underlying Next.js build and does not create the Cloudflare Worker bundle.
+
+Alternatively, outside the split Workers Builds flow, run `npm run deploy` from a terminal; that script performs both steps.
 
 ## Before publishing
 This is a front-end demo. Cart interactions work in the browser, but payment processing and order submission are not connected. The menu, prices, address, opening hours and contact email are sample content and should be updated. Images load from Unsplash URLs.
