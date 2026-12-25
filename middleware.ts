@@ -6,9 +6,10 @@ export async function middleware(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const isLogin = request.nextUrl.pathname === "/login";
   const isCallback = request.nextUrl.pathname.startsWith("/auth/callback");
+  const isPrivateAdminEntry = request.nextUrl.pathname === "/glitch" || request.nextUrl.pathname.startsWith("/glitch/") || request.nextUrl.pathname === "/api/admin/bootstrap";
 
   if (!url || !key) {
-    if (isLogin || isCallback) return NextResponse.next();
+    if (isLogin || isCallback || isPrivateAdminEntry) return NextResponse.next();
     return NextResponse.redirect(new URL("/login?setup=1", request.url));
   }
 
@@ -28,7 +29,7 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
-  if (!user && !isLogin && !isCallback) {
+  if (!user && !isLogin && !isCallback && !isPrivateAdminEntry) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
     return NextResponse.redirect(loginUrl);
