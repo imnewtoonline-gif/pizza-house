@@ -78,3 +78,17 @@ using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 grant select on public.menu_items to anon, authenticated;
 grant insert, update, delete on public.menu_items to authenticated;
 grant usage, select on sequence public.menu_items_id_seq to authenticated;
+
+
+-- Seed the current demo menu once so the dashboard can manage the existing products.
+insert into public.menu_items (name,description,price,category,tag,image)
+select seed.name,seed.description,seed.price,seed.category,seed.tag,seed.image
+from (values
+ ('Margherita','San Marzano tomato, fresh mozzarella, basil & extra virgin olive oil.',299::numeric,'Classic','Bestseller','https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=900&q=85'),
+ ('Garden Party','Roasted peppers, mushrooms, olives, onion & creamy mozzarella.',349::numeric,'Veg',null,'https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=900&q=85'),
+ ('Smoky BBQ','Smoky barbecue sauce, grilled chicken, red onion & coriander.',429::numeric,'Signature','Fan favourite','https://images.unsplash.com/photo-1628840042765-356cda07504e?w=900&q=85'),
+ ('Four Cheese','Mozzarella, parmesan, cheddar & blue cheese with a honey drizzle.',399::numeric,'Veg',null,'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=900&q=85'),
+ ('Pepperoni Party','Classic pepperoni, bubbling mozzarella & slow-cooked tomato sauce.',449::numeric,'Signature','Popular','https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=900&q=85'),
+ ('Spicy Paneer','Tandoori paneer, peppers, red onion, chilli flakes & mint yoghurt.',379::numeric,'Veg',null,'https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?w=900&q=85')
+) as seed(name,description,price,category,tag,image)
+where not exists (select 1 from public.menu_items existing where existing.name=seed.name);
