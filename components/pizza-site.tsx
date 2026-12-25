@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ArrowRight, Check, Clock3, Heart, MapPin, Menu, Minus, Plus, ShoppingBag, Star, X } from "lucide-react";
@@ -18,14 +18,16 @@ const money=(n:number)=>"₹"+n.toLocaleString("en-IN");
 export default function PizzaSite(){
  const router=useRouter();
  const signOut=async()=>{const supabase=createClient();await supabase.auth.signOut();router.replace("/login");router.refresh();};
+ const [menuItems,setMenuItems]=useState<Pizza[]>(pizzas);
+ useEffect(()=>{let active=true;fetch("/api/menu").then(r=>r.json()).then(data=>{if(active&&Array.isArray(data.items)&&data.items.length){setMenuItems(data.items.map((item:any)=>({id:Number(item.id),name:item.name,description:item.description,price:Number(item.price),category:item.category,tag:item.tag||undefined,image:item.image})));}}).catch(()=>{});return()=>{active=false;};},[]);
  const [cart,setCart]=useState<Record<number,number>>({});
  const [filter,setFilter]=useState("All");
  const [cartOpen,setCartOpen]=useState(false);
  const [mobileOpen,setMobileOpen]=useState(false);
  const [orderSent,setOrderSent]=useState(false);
- const visible=useMemo(()=>filter==="All"?pizzas:pizzas.filter(p=>p.category===filter),[filter]);
+ const visible=useMemo(()=>filter==="All"?menuItems:menuItems.filter(p=>p.category===filter),[filter,menuItems]);
  const count=Object.values(cart).reduce((a,b)=>a+b,0);
- const total=pizzas.reduce((s,p)=>s+p.price*(cart[p.id]||0),0);
+ const total=menuItems.reduce((s,p)=>s+p.price*(cart[p.id]||0),0);
  const add=(id:number)=>setCart(old=>({...old,[id]:(old[id]||0)+1}));
  const change=(id:number,d:number)=>setCart(old=>({...old,[id]:Math.max(0,(old[id]||0)+d)}));
  const scrollMenu=()=>document.getElementById("menu")?.scrollIntoView({behavior:"smooth"});
@@ -49,7 +51,7 @@ export default function PizzaSite(){
   <section className="cta-section"><div className="cta-content"><span className="cta-kicker">YOUR NEXT GOOD MEAL IS CALLING</span><h2>Life's too short<br/>for <em>bad pizza.</em></h2><p>Make tonight a pizza night. We know a place.</p><button className="light-button" onClick={scrollMenu}>Order something lovely <ArrowRight size={17}/></button></div><div className="cta-decoration">PIZZA<br/>IS ALWAYS<br/>A GOOD IDEA<span>✳</span></div></section>
   <footer id="visit"><div className="footer-main"><div><a className="brand footer-brand" href="#"><span className="brand-mark">P<span>H</span></span><span className="brand-name">pizza<span>house</span><small>GOOD FOOD. GOOD MOOD.</small></span></a><p>Good food, good mood, and a little extra cheese. That's the Pizza House promise.</p></div><div><h4>COME SAY HELLO</h4><p><MapPin size={15}/> Hyderabad, Telangana, India</p><p><Clock3 size={15}/> Every day · 11 AM – 11 PM</p></div><div><h4>HAVE A QUESTION?</h4><p>We'd love to hear from you.</p><a href="mailto:hello@pizzahouse.example">hello@pizzahouse.example</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Pizza House. Made with ♥ and extra cheese.</span><span>Freshly made. Happily shared.</span></div></footer>
   {cartOpen&&<div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setCartOpen(false)}}><aside className="cart-drawer"><div className="drawer-head"><div><span className="eyebrow"><span/> YOUR GOOD STUFF</span><h2>Your order <em>({count})</em></h2></div><button className="close-button" onClick={()=>setCartOpen(false)} aria-label="Close cart"><X/></button></div>
-   {orderSent?<div className="empty-cart"><div className="empty-icon"><Check size={28}/></div><h3>Looking delicious!</h3><p>This is a demo storefront. Your cart is ready, but online checkout hasn't been connected yet.</p><button className="primary-button" onClick={()=>{setOrderSent(false);setCartOpen(false)}}>Keep browsing</button></div>:count===0?<div className="empty-cart"><div className="empty-icon"><ShoppingBag size={28}/></div><h3>Your cart is feeling lonely.</h3><p>Let's fix that with something cheesy.</p><button className="primary-button" onClick={()=>{setCartOpen(false);scrollMenu()}}>Explore pizzas</button></div>:<><div className="cart-items">{pizzas.filter(p=>cart[p.id]>0).map(p=><div className="cart-item" key={p.id}><img src={p.image} alt=""/><div className="cart-item-info"><b>{p.name}</b><span>{money(p.price)}</span><div className="quantity"><button onClick={()=>change(p.id,-1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{cart[p.id]}</span><button onClick={()=>change(p.id,1)} aria-label="Increase quantity"><Plus size={13}/></button></div></div><b>{money(p.price*cart[p.id])}</b></div>)}</div><div className="cart-summary"><div><span>Subtotal</span><b>{money(total)}</b></div><div><span>Delivery</span><b>{total>=599?"FREE":"Calculated at checkout"}</b></div><div className="total-row"><span>Total</span><b>{money(total)}</b></div><button className="primary-button checkout-button" onClick={()=>setOrderSent(true)}>Continue <ArrowRight size={17}/></button><small>Demo only · Payment and order submission are not connected.</small></div></>}
+   {orderSent?<div className="empty-cart"><div className="empty-icon"><Check size={28}/></div><h3>Looking delicious!</h3><p>This is a demo storefront. Your cart is ready, but online checkout hasn't been connected yet.</p><button className="primary-button" onClick={()=>{setOrderSent(false);setCartOpen(false)}}>Keep browsing</button></div>:count===0?<div className="empty-cart"><div className="empty-icon"><ShoppingBag size={28}/></div><h3>Your cart is feeling lonely.</h3><p>Let's fix that with something cheesy.</p><button className="primary-button" onClick={()=>{setCartOpen(false);scrollMenu()}}>Explore pizzas</button></div>:<><div className="cart-items">{menuItems.filter(p=>cart[p.id]>0).map(p=><div className="cart-item" key={p.id}><img src={p.image} alt=""/><div className="cart-item-info"><b>{p.name}</b><span>{money(p.price)}</span><div className="quantity"><button onClick={()=>change(p.id,-1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{cart[p.id]}</span><button onClick={()=>change(p.id,1)} aria-label="Increase quantity"><Plus size={13}/></button></div></div><b>{money(p.price*cart[p.id])}</b></div>)}</div><div className="cart-summary"><div><span>Subtotal</span><b>{money(total)}</b></div><div><span>Delivery</span><b>{total>=599?"FREE":"Calculated at checkout"}</b></div><div className="total-row"><span>Total</span><b>{money(total)}</b></div><button className="primary-button checkout-button" onClick={()=>setOrderSent(true)}>Continue <ArrowRight size={17}/></button><small>Demo only · Payment and order submission are not connected.</small></div></>}
   </aside></div>}
  </main>;
 }
